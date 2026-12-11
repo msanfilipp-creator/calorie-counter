@@ -1,0 +1,31 @@
+name: Check-in notifications
+on:
+  schedule:
+    - cron: "27 * * * *"
+    - cron: "57 * * * *"
+  workflow_dispatch:
+    inputs:
+      meal:
+        description: "Send a test check-in now"
+        type: choice
+        options: [breakfast, lunch, dinner]
+        default: lunch
+permissions:
+  contents: read
+concurrency: checkins
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/send-checkins.mjs
+        env:
+          PUSH_CONFIG: ${{ secrets.PUSH_CONFIG }}
+          SCHEDULE: ${{ github.event.schedule }}
+          TEST_MEAL: ${{ github.event.inputs.meal }}
